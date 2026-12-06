@@ -59,8 +59,6 @@ export async function clientLoader({ params, }: Route.ClientLoaderArgs) {
 
 function reducer(state: { value: boolean[] }, action: { type: string, active: number }) {
   if (action.type === 'invert_state') {
-    console.log(action.active)
-
     var newState = [...state.value];
     newState[action.active] = !state.value[action.active];
     return {
@@ -76,14 +74,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [message, setMessage] = React.useState("");
   const [rows, setRows] = React.useState(1);
   const [err, setErr] = React.useState("");
-  const [active, setActive] = React.useState(0);
+  const [active, setActive] = React.useState(1);
   const activeRef = React.useRef(active);
   React.useLayoutEffect(() => {
     activeRef.current = active;
   }, [active]);
   const [typing, typingDispatch] = React.useReducer(reducer, { value: [false, false, false] });
   const [sending, sendingDispatch] = React.useReducer(reducer, { value: [false, false, false] });
-  const [chat, setChat] = React.useState({ "id": "", "name": "", "desc": "", "status": "" });
+  const [chat, setChat] = React.useState({ "id": "", "name": "", "description": "", "is_active": false });
 
   const messageList = React.useRef<HTMLDivElement | null>(null);
 
@@ -91,7 +89,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   useEffect(() => {
     if (loaderData !== null) {
-      console.log(loaderData)
       setHistory(loaderData.history);
       setDMs(loaderData.dms);
     }
@@ -103,22 +100,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }, [history]);
 
   useEffect(() => {
-    console.log(sending)
-  }, [sending]);
-
-  useEffect(() => {
-    console.log(typing)
-  }, [typing]);
-
-  useEffect(() => {
     async function loadChat() {
       await api(`/api/chat/dms/${active}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
       }).then((res) => res.json())
         .then((data) => {
-          console.log(data);
-          setChat(data);
+          setChat(data[0]);
         });
     }
 
@@ -160,7 +148,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       throw new Response("Failed to fetch", { status: res.status });
     }
 
-    console.log("ACTIVE SEND: " + active)
     await loadHistory();
 
     sendingDispatch({ type: 'invert_state', active: resId })
@@ -169,9 +156,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }
 
   async function loadHistory() {
-     const historyId = activeRef.current;
-     console.log("ACTIVE HISTORY: " + historyId)
-     console.log("CHAT HISTORY: " + chat)
+    const historyId = activeRef.current;
 
     const historyRes = await api(`/api/chat/history`, {
       method: "POST",
@@ -180,7 +165,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-          "id": historyId
+        "id": historyId
       })
     });
 
@@ -266,8 +251,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <div className="chat-listing">
             <h1 className="accent-header">Kürzlich verwendet</h1>
             <div>
-              {dms && typeof dms === "object" && Object.values(dms).map((element: { id: number; name: string; status: string }) => (
-                <DM key={element.id} id={element.id} name={element.name} status={element.status} setActive={setActive} active={active} />
+              {dms && typeof dms === "object" && Object.values(dms).map((element: { id: number; name: string; is_active: boolean }) => (
+                <DM key={element.id} id={element.id} name={element.name} status={element.is_active} setActive={setActive} active={active} />
               ))}
             </div>
           </div>
@@ -279,8 +264,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <div className="header-name-container">
                 <h1 className="header-name">{chat.name}</h1>
                 <div className="header-info">
-                  <p className="header-department">{chat.desc}</p>
-                  <p className="header-status">{chat.status}</p>
+                  <p className="header-department">{chat.description}</p>
+                  <p className="header-status">{chat.is_active ? 'Online' : 'Offline'}</p>
                 </div>
               </div>
             </div>

@@ -8,7 +8,7 @@ export default function DM({ id, name, status, setActive, active }) {
             <img className="pfp" src="https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y"></img>
             <div>
                 <p className="accent-header">{name}</p>
-                <p>{status}</p>
+                <p>{status ? 'Online' : 'Offline'}</p>
             </div>
         </div>
     );
