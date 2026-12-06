@@ -274,7 +274,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
           <div ref={messageList} className="chat-history">
             {Array.from(history.entries()).map(([role, content], index) => (
-              <Message key={index} role={role} content={content} timestamp={parseInt(role.split(":")[1])} />
+              <Message
+                key={index}
+                role={role}
+                content={content}
+                timestamp={Date.parse(role.slice(role.indexOf(":") + 1))}
+              />
             ))}
           </div>
 

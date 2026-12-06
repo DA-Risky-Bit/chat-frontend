@@ -16,7 +16,7 @@ export default function Message({ role, content, timestamp }: { role: string; co
             <div className="message-content">
                 <div className="message-header">
                     <p className="message-role">{role.split(":")[0]}</p>
-                    <p className="message-timestamp">{new Date(timestamp).toLocaleTimeString()}</p>
+                    <p className="message-timestamp">{new Date(timestamp).toLocaleString()}</p>
                 </div>
                 <div className="message-body">
                     <p>{content}</p>
