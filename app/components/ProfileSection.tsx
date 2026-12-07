@@ -1,0 +1,19 @@
+import type { ReactNode } from "react";
+
+export function ProfileSection({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <section>
+            <h2 className="mb-1 text-lg font-semibold text-frame">{title}</h2>
+            <div className="text-sm text-muted">{children}</div>
+        </section>
+    );
+}
+
+/** Current date and time in an IANA zone such as "Europe/Vienna"; empty if the zone is unknown. */
+export function localTime(timeZone: string) {
+    try {
+        return new Date().toLocaleString("de-AT", { timeZone, dateStyle: "medium", timeStyle: "short" });
+    } catch {
+        return "";
+    }
+}

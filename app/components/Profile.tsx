@@ -1,25 +1,76 @@
+import { useEffect, useState } from "react";
+import { api } from "~/api/clients";
+import { localTime, ProfileSection } from "./ProfileSection";
+import { MailIcon } from "./Icons";
 
-export default function Profile({ role, content, timestamp, pfp }: { role: string; content: string; timestamp: number; pfp: string }) {
-    var imgSrc = ""
+export default function Profile({ id, name, description, is_active, pfp }: { id: string; name: string; description: string; is_active: boolean; pfp: string }) {
+    const [profile, setProfile] = useState<{ id: string; job_title: string; biography: string; contact_info: string; timezone: string } | null>(null);
 
-    if (!role.includes("you")) {
-        imgSrc = pfp;
-    } else {
-        imgSrc = "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y";
-    }
+    useEffect(() => {
+        async function loadProfile() {
+            const response = await api(`/api/chat/dms/details/${id}`, {
+                method: "POST",
+                headers: {
+                    'Accept': 'application/json',
+                    "Content-Type": "application/json"
+                }
+            });
+            const data = await response.json();
+            console.log(data);
+            return data[0];
+        }
+
+        void (async () => {
+            const data = await loadProfile();
+            setProfile(data);
+        })();
+    }, [id]);
 
     return (
-        <div className="message-container">
-            <img className="pfp" src={imgSrc} alt="Avatar" />
-            <div className="message-content">
-                <div className="message-header">
-                    <p className="message-role">{role.split(":")[0]}</p>
-                    <p className="message-timestamp">{new Date(timestamp).toLocaleString()}</p>
-                </div>
-                <div className="message-body">
-                    <p>{content}</p>
-                </div>
+        <>
+            {/* Banner with the avatar overlapping its lower edge */}
+            <div
+                className={`relative mb-12 h-44 shrink-0 bg-linear-to-b via-sidebar to-frame shadow-lg ${is_active ? "from-online" : "from-offline"
+                    }`}
+            >
+                <img
+                    className="absolute -bottom-8 left-6 size-40 rounded-lg object-cover shadow-lg"
+                    src={pfp}
+                    alt={`${name} avatar`}
+                />
             </div>
-        </div>
+
+            {profile && (
+                <div className="flex flex-col gap-8 px-6 pb-6">
+                    <header>
+                        <div className="flex flex-wrap items-baseline gap-x-2">
+                            <h1 className="text-3xl">{name}</h1>
+                            <span className="text-sm text-muted">{is_active ? "online" : "offline"}</span>
+                        </div>
+                        <p className="mt-1 text-sm text-muted">
+                            {profile.job_title} · {description}
+                        </p>
+                    </header>
+
+                    <ProfileSection title="Bio">
+                        <p>{profile.biography}</p>
+                    </ProfileSection>
+
+                    <ProfileSection title="Kontakt">
+                        <a className="flex items-center gap-2 break-all hover:underline" href={`mailto:${profile.contact_info}`}>
+                            <MailIcon className="size-5 shrink-0" />
+                            {profile.contact_info}
+                        </a>
+                    </ProfileSection>
+
+                    <ProfileSection title="Zeitzone">
+                        <p className="flex flex-wrap gap-x-3">
+                            <span>{profile.timezone}</span>
+                            <span>{localTime(profile.timezone)}</span>
+                        </p>
+                    </ProfileSection>
+                </div>
+            )}
+        </>
     );
 }

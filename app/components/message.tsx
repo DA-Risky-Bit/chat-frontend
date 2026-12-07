@@ -11,17 +11,18 @@ export default function Message({ role, content, timestamp, pfp }: { role: strin
     }
 
     return (
-        <div className="message-container">
-            <img className="pfp" src={imgSrc} alt="Avatar" />
-            <div className="message-content">
-                <div className="message-header">
-                    <p className="message-role">{role.split(":")[0]}</p>
-                    <p className="message-timestamp">{new Date(timestamp).toLocaleString()}</p>
+        <div className="flex items-start gap-4">
+            <img className="size-12 shrink-0 rounded-[10%] object-cover" src={imgSrc} alt="Avatar" />
+            <div className="min-w-0">
+                <div className="flex items-baseline gap-3">
+                    <p className="font-bold">{role.split(":")[0]}</p>
+                    <p className="text-xs text-muted">
+                        {new Date(timestamp).toLocaleString("de-AT", { dateStyle: "short", timeStyle: "short" })}
+                    </p>
                 </div>
-                <div className="message-body">
-                    <p>{content}</p>
-                </div>
+                <p className="break-words whitespace-pre-wrap">{content}</p>
             </div>
         </div>
     );
+
 }

@@ -1,4 +1,5 @@
 import "../app.css"
+import Avatar from "./Avatar";
 
 type DMProps = {
     id: string;
@@ -10,13 +11,18 @@ type DMProps = {
 };
 
 export default function DM({ id, name, status, setActive, active, pfp }: DMProps) {
+    const isActive = active === id;
 
     return (
-        <div className={active === id ? "dm-container dm-active" : "dm-container"} onClick={() => setActive(id)}>
-            <img className="pfp" src={`data:image/png;base64,${pfp}`} alt={`${name} avatar`}></img>
-            <div>
-                <p className="accent-header">{name}</p>
-                <p>{status ? 'Online' : 'Offline'}</p>
+        <div
+            className={`group flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 ${isActive ? "bg-bg text-muted" : "text-muted-inv hover:bg-frame"
+                }`}
+            onClick={() => setActive(id)}
+        >
+            <Avatar className="size-10" src={`data:image/png;base64,${pfp}`} name={name} online={status} />
+            <div className="min-w-0 leading-tight">
+                <p className={`truncate ${isActive ? "text-frame" : "text-accent-text"}`}>{name}</p>
+                <p className="text-xs">{status ? "Online" : "Offline"}</p>
             </div>
         </div>
     );
