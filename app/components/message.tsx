@@ -1,11 +1,11 @@
 import React from "react";
 import "../app.css"
 
-export default function Message({ role, content, timestamp }: { role: string; content: string; timestamp: number }) {
+export default function Message({ role, content, timestamp, pfp }: { role: string; content: string; timestamp: number; pfp: string }) {
     var imgSrc = ""
 
     if (!role.includes("you")) {
-        imgSrc = "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse2.mm.bing.net%2Fth%2Fid%2FOIP.oNUPp4deWHQkkxGXMvHtAQHaHa%3Fr%3D0%26pid%3DApi&f=1&ipt=824a44205fc8850c9de7708f79bdc1e046903ec82e85a4d7b66bc338bfd29953&ipo=images"
+        imgSrc = pfp;
     } else {
         imgSrc = "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y";
     }

@@ -81,11 +81,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }, [active]);
   const [typing, typingDispatch] = React.useReducer(reducer, { value: [false, false, false] });
   const [sending, sendingDispatch] = React.useReducer(reducer, { value: [false, false, false] });
-  const [chat, setChat] = React.useState({ "id": "", "name": "", "description": "", "is_active": false });
+  const [chat, setChat] = React.useState({ "id": "", "name": "", "description": "", "is_active": false, "pfp": "" });
 
   const messageList = React.useRef<HTMLDivElement | null>(null);
-
-  const emilImg = "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse2.mm.bing.net%2Fth%2Fid%2FOIP.oNUPp4deWHQkkxGXMvHtAQHaHa%3Fr%3D0%26pid%3DApi&f=1&ipt=824a44205fc8850c9de7708f79bdc1e046903ec82e85a4d7b66bc338bfd29953&ipo=images";
 
   useEffect(() => {
     if (loaderData !== null) {
@@ -251,8 +249,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <div className="chat-listing">
             <h1 className="accent-header">Kürzlich verwendet</h1>
             <div>
-              {dms && typeof dms === "object" && Object.values(dms).map((element: { id: number; name: string; is_active: boolean }) => (
-                <DM key={element.id} id={element.id} name={element.name} status={element.is_active} setActive={setActive} active={active} />
+              {dms && typeof dms === "object" && Object.values(dms).map((element: { id: number; name: string; is_active: boolean, pfp: string }) => (
+                <DM key={element.id} id={element.id} name={element.name} status={element.is_active} pfp={element.pfp} setActive={setActive} active={active} />
               ))}
             </div>
           </div>
@@ -260,7 +258,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <div className="chat-container">
           <div className="chat-header">
             <div className="header-profile">
-              <img className="pfp" src={emilImg} alt="Avatar" />
+              <img className="pfp" src={`data:image/png;base64,${chat.pfp}`} alt={`${chat.name} avatar`} />
               <div className="header-name-container">
                 <h1 className="header-name">{chat.name}</h1>
                 <div className="header-info">
@@ -276,6 +274,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             {Array.from(history.entries()).map(([role, content], index) => (
               <Message
                 key={index}
+                pfp={`data:image/png;base64,${chat.pfp}`}
                 role={role}
                 content={content}
                 timestamp={Date.parse(role.slice(role.indexOf(":") + 1))}
