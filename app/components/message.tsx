@@ -1,4 +1,10 @@
-import React from "react";
+/** 
+   * Tailwind styling created with claude AI
+   * 
+   * please finish the styling for the profile part in tailwind based on this screenshot. Rewrite the existing css to tailwind as well and make the css more readable
+   * ## Added return code blocks for frontend files and css files.
+  */
+
 import "../app.css"
 
 export default function Message({ role, content, timestamp, pfp }: { role: string; content: string; timestamp: number; pfp: string }) {

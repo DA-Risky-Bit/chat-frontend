@@ -1,3 +1,10 @@
+/** 
+   * Created with claude AI
+   * 
+   * please finish the styling for the profile part in tailwind based on this screenshot. Rewrite the existing css to tailwind as well and make the css more readable
+   * ## Added return code blocks for frontend files and css files.
+  */
+
 type AvatarProps = {
     src: string;
     name: string;

@@ -207,6 +207,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     }
   }
 
+  /** 
+   * Tailwind styling created using Claude AI.
+   * 
+   * please finish the styling for the profile part in tailwind based on this screenshot. Rewrite the existing css to tailwind as well and make the css more readable
+   * ## Added return code blocks for frontend files and css files.
+  */
+
   return (
     <div className="flex h-dvh bg-frame pt-8">
       {/* Sidebar */}

@@ -1,3 +1,10 @@
+/** 
+   * Tailwind styling created with claude AI
+   * 
+   * please finish the styling for the profile part in tailwind based on this screenshot. Rewrite the existing css to tailwind as well and make the css more readable
+   * ## Added return code blocks for frontend files and css files.
+  */
+
 import { useEffect, useState } from "react";
 import { api } from "~/api/clients";
 import { localTime, ProfileSection } from "./ProfileSection";
