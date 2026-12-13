@@ -1,10 +1,29 @@
-import React, { useState, type FormEvent } from "react"
+import React, { useEffect, useState, type FormEvent } from "react"
+import { useNavigate } from "react-router";
 import { api } from "~/api/clients";
 
 
 export default function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const checkLoggedIn = async () => {
+            const checkRes = await api(`/api/chat/loggedIn`, {
+                method: "GET",
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (checkRes.ok) {
+                navigate('/chat');
+            }
+        };
+
+        void checkLoggedIn();
+    }, [navigate]);
 
     const submit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -33,12 +52,8 @@ export default function Login() {
             });
 
             if (loginRes.ok) {
-                const data = await loginRes.json();
-
-                console.log(data);
+                navigate('/chat');
             }
-        } else {
-            console.log("THIS SHIT AINT RIGHT")
         }
     }
 
