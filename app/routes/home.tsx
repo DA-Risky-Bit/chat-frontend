@@ -19,35 +19,12 @@ export function meta({ }: Route.MetaArgs) {
 export async function clientLoader({ params, }: Route.ClientLoaderArgs) {
   var loaderData = { "history": new Map<string, string>(), "dms": {} };
 
-  const historyRes = await api(`/api/chat/history`, {
-    method: "POST",
-    headers: {
-      'Accept': 'application/json',
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      "id": 0
-    })
-  }).catch((e) => {
-    // do nothing as history is already empty
-  });
-
   const dmRes = await api(`/api/chat/dms`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
   }).catch((e) => {
     // do nothing as dms are already empty
   });
-
-  if (historyRes !== undefined) {
-    if (historyRes.ok) {
-      const data = await historyRes.json();
-
-      for (const message of data) {
-        loaderData.history.set(message[0], message[1]);
-      }
-    }
-  }
 
   if (dmRes !== undefined) {
     if (dmRes.ok) {
@@ -159,6 +136,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   async function loadHistory() {
     const historyId = activeRef.current;
+    if (!historyId) return;
 
     const historyRes = await api(`/api/chat/history`, {
       method: "POST",
@@ -175,11 +153,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       if (historyRes.ok) {
         const data = await historyRes.json();
 
-        setHistory(new Map())
-
-        for (const message of data) {
-          setHistory((prevHistory) => new Map(prevHistory).set(message[0], message[1]));
+        const nextHistory = new Map<string, string>();
+        for (const message of data as { role: string; content: string }[]) {
+          nextHistory.set(message.role, message.content);
         }
+        setHistory(nextHistory);
       }
     }
   }

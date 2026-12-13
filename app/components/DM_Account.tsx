@@ -9,11 +9,11 @@ import "../app.css"
 import Avatar from "./Avatar";
 
 type DMProps = {
-    id: string;
+    id: number;
     name: string;
     status: boolean;
-    setActive: (id: string) => void;
-    active: string;
+    setActive: (id: number) => void;
+    active: number;
     pfp: string;
 };
 

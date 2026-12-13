@@ -6,7 +6,13 @@ import {
 } from "@react-router/dev/routes";
 
 export default [
-    index("routes/login.tsx"),
+    route("login", "routes/login.tsx"),
 
-    route("chat", "routes/home.tsx"),
+    layout("routes/protected.tsx", [
+        index("routes/home.tsx"),
+        // add other protected pages here
+    ]),
+
+
+    route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;
