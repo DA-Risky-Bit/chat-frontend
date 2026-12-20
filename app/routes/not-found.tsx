@@ -18,12 +18,12 @@ export default function NotFound() {
                 <path fill="#3a352f" d="M617.732 283.589C557.982 301.072 532.532 342.033 527 360.516V377L740 373.004V213.155C735.021 207.494 692.974 213.155 669.184 228.141C645.395 243.127 639.937 277.091 617.732 283.589Z" />
             </svg>
 
-            <div className="relative flex w-full max-w-125 flex-col items-center rounded-3xl bg-bg p-8.5 py-13 text-center shadow-[0_0_48px_10px_rgb(0_0_0/0.2)]">
+            <div className="relative flex w-full max-w-125 flex-col items-center rounded-3xl bg-bg p-8.5 py-13 text-center shadow-[0_0_48px_10px_rgb(0_0_0/0.2)] dark:shadow-[0_0_48px_10px_rgb(255_255_255/0.15)]">
                 <h1 className="text-9xl font-black tracking-tight">
                     <span className="text-accent">4</span>
-                    <span className="text-frame">04</span>
+                    <span className="text-heading">04</span>
                 </h1>
-                <p className="mt-4 text-2xl text-frame">This page doesn't exist.</p>
+                <p className="mt-4 text-2xl text-heading">This page doesn't exist.</p>
                 <Link
                     to="/"
                     className="mt-10 flex h-15 w-full items-center justify-center rounded-full bg-secondary text-2xl text-white shadow-[0_8px_8px_rgb(0_0_0/0.25)] transition hover:brightness-125 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"

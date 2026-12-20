@@ -42,6 +42,22 @@ export const MailIcon = (p: IconProps) => (
     <svg {...stroke} {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
 );
 
+export const SettingsIcon = (p: IconProps) => (
+    <svg {...stroke} {...p}><path d="M3 7h11M20 7h1M3 17h1M10 17h11" /><circle cx="17" cy="7" r="3" /><circle cx="7" cy="17" r="3" /></svg>
+);
+
+export const LogoutIcon = (p: IconProps) => (
+    <svg {...stroke} {...p}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+);
+
+export const CloseIcon =(p: IconProps) => (
+    <svg {...stroke} {...p}><path d="M18 6 6 18M6 6l12 12" /></svg>
+);
+
+export const BackIcon = (p: IconProps) => (
+    <svg {...stroke} {...p}><path d="m15 18-6-6 6-6" /></svg>
+);
+
 export const ChevronIcon = (p: IconProps) => (
     <svg {...stroke} {...p}><path d="m6 9 6 6 6-6" /></svg>
 );

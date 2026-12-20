@@ -7,7 +7,9 @@ import { API } from "../lib/config";
 import { api } from "~/api/clients";
 import Profile from "~/components/Profile";
 import Avatar from "~/components/Avatar";
-import { ChatIcon, ChevronIcon, SearchIcon, SendIcon, SmileIcon, UnreadIcon } from "~/components/Icons";
+import AccountButton from "~/components/AccountButton";
+import DMOverview, { type DMEntry } from "~/components/DMOverview";
+import { BackIcon, ChatIcon, CloseIcon, ChevronIcon, SearchIcon, SendIcon, SmileIcon, UnreadIcon } from "~/components/Icons";
 
 export function meta({ }: Route.MetaArgs) {
   return [
@@ -63,6 +65,24 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [sending, sendingDispatch] = React.useReducer(reducer, { value: [false, false, false] });
   const [chat, setChat] = React.useState({ "id": "", "name": "", "description": "", "is_active": false, "pfp": "" });
   const [showProfile, setShowProfile] = React.useState(false);
+  // Mobile only: the sidebar fills the screen until a chat or the overview is opened
+  const [navOpen, setNavOpen] = React.useState(true);
+
+  function openChat(id: number) {
+    setActive(id);
+    setNavOpen(false);
+  }
+
+  function openOverview() {
+    setShowProfile(false);
+    setActive(0);
+    setNavOpen(false);
+  }
+
+  function backToNav() {
+    setShowProfile(false);
+    setNavOpen(true);
+  }
 
   const messageList = React.useRef<HTMLDivElement | null>(null);
 
@@ -164,21 +184,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     }
   }
 
-  async function reset() {
-    await api(`/api/chat/history`, {
-      method: "DELETE",
-      headers: {
-        'Accept': 'application/json',
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        "id": chat.id
-      })
-    }).then(res => res.ok)
-
-    window.location.reload();
-  }
-
   function handleKeyInput(e: React.KeyboardEvent) {
     if (e.key === "Enter") {
       sendMessage(message);
@@ -195,46 +200,59 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   */
 
   return (
-    <div className="flex h-dvh bg-frame pt-8">
-      {/* Sidebar */}
-      <nav className="ml-[5vw] flex w-[24vw] min-w-60 shrink-0 flex-col rounded-tl-4xl bg-sidebar text-on-dark drop-shadow-xl">
-        <h1 className="px-5 py-6 text-2xl">Firmen Name</h1>
+    <div className="flex h-dvh bg-frame md:pt-8">
+      {/* Sidebar: on mobile it is the whole screen until a chat or the overview is opened */}
+      <nav className={`${navOpen ? "flex" : "hidden"} w-full min-w-60 shrink-0 flex-col bg-sidebar text-on-dark drop-shadow-xl md:ml-[5vw] md:flex md:w-[24vw] md:rounded-tl-4xl`}>
+        <h1 className="px-5 py-6 text-2xl">Nusstari</h1>
 
         <div className="mx-4 mb-2 flex items-center gap-3 rounded-full bg-frame px-3 py-1.5 text-accent-text">
           <SearchIcon className="size-5" />
           <p>Suchen</p>
         </div>
 
-        <div className="flex items-center gap-3 px-6 py-1 text-accent-text">
+        {/*<div className="flex items-center gap-3 px-6 py-1 text-accent-text">
           <UnreadIcon className="size-5 shrink-0" />
           <p className="truncate">Ungelesene Nachrichten</p>
-        </div>
-        <div className="flex items-center gap-3 px-6 py-1 text-accent-text">
+        </div>*/}
+        <button
+          className={`mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-4 py-1 text-left text-accent-text hover:bg-frame`}
+          onClick={openOverview}
+        >
           <ChatIcon className="size-5 shrink-0" />
           <p className="truncate">Direktnachrichten</p>
-        </div>
+        </button>
 
         <div className="mx-4 mt-12 min-h-0 overflow-y-auto">
           <h2 className="mb-2 text-accent-text">Kürzlich verwendet</h2>
           {dms && typeof dms === "object" && Object.values(dms).map((element: { id: number; name: string; is_active: boolean; pfp: string }) => (
-            <DM key={element.id} id={element.id} name={element.name} status={element.is_active} pfp={element.pfp} setActive={setActive} active={active} />
+            <DM key={element.id} id={element.id} name={element.name} status={element.is_active} pfp={element.pfp} setActive={openChat} active={active} />
           ))}
         </div>
+
+        <AccountButton />
       </nav>
 
-      {/* Conversation: header / scrolling history / input */}
-      <main className="flex min-w-0 flex-1 flex-col bg-bg">
-        <header className="flex items-center justify-between border-b border-border px-4 py-3 shadow-sm">
-          <button className="flex cursor-pointer items-center gap-4 text-left" onClick={() => setShowProfile(!showProfile)}>
-            <Avatar src={`data:image/png;base64,${chat.pfp}`} name={chat.name} online={chat.is_active} />
-            <div>
-              <h1 className="text-lg leading-tight">{chat.name}</h1>
-              <p className="text-sm text-muted">{chat.description} · {chat.is_active ? "online" : "offline"}</p>
-            </div>
-            <ChevronIcon className="size-5" />
+      {/* Main area: DM overview when no chat is open, otherwise the conversation */}
+      <main className={`${navOpen ? "hidden" : "flex"} min-w-0 flex-1 flex-col bg-bg md:flex`}>
+        {active === 0 ? (
+          <DMOverview dms={Object.values(dms) as DMEntry[]} onOpen={openChat} onBack={backToNav} />
+        ) : (<>
+        <header className="flex items-center justify-between gap-2 border-b border-border px-2 py-3 shadow-sm md:px-4">
+          {/* Back to the chat list, mobile only */}
+          <button
+            className="shrink-0 cursor-pointer p-1 md:hidden"
+            onClick={backToNav}
+            aria-label="Zurück zur Chatliste"
+          >
+            <BackIcon className="size-6" />
           </button>
-          <button className="cursor-pointer rounded-lg border border-text px-4 py-1 hover:bg-muted hover:text-bg" onClick={() => reset()}>
-            Restart
+          <button className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left md:flex-none md:gap-4" onClick={() => setShowProfile(!showProfile)}>
+            <Avatar className="size-10 md:size-12" src={`data:image/png;base64,${chat.pfp}`} name={chat.name} online={chat.is_active} />
+            <div className="min-w-0">
+              <h1 className="truncate text-lg leading-tight">{chat.name}</h1>
+              <p className="truncate text-sm text-muted">{chat.description} · {chat.is_active ? "online" : "offline"}</p>
+            </div>
+            <ChevronIcon className="size-5 shrink-0" />
           </button>
         </header>
 
@@ -281,11 +299,20 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </div>
           </div>
         </div>
+        </>)}
       </main>
 
       {/* Profile panel */}
-      {showProfile && (
-        <aside className="flex w-[21vw] min-w-72 shrink-0 flex-col overflow-y-auto border-l border-border bg-bg">
+      {showProfile && active !== 0 && (
+        <aside className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg md:static md:z-auto md:w-[21vw] md:min-w-72 md:shrink-0 md:border-l md:border-border">
+          {/* Full-screen on mobile, so it needs its own close button */}
+          <button
+            className="absolute top-4 right-4 z-10 cursor-pointer rounded-full bg-frame/60 p-1.5 text-on-dark md:hidden"
+            onClick={() => setShowProfile(false)}
+            aria-label="Profil schließen"
+          >
+            <CloseIcon className="size-6" />
+          </button>
           <Profile id={chat.id} name={chat.name} description={chat.description} is_active={chat.is_active} pfp={`data:image/png;base64,${chat.pfp}`} />
         </aside>
       )}

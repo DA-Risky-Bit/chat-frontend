@@ -28,7 +28,7 @@ export default function DM({ id, name, status, setActive, active, pfp }: DMProps
         >
             <Avatar className="size-10" src={`data:image/png;base64,${pfp}`} name={name} online={status} />
             <div className="min-w-0 leading-tight">
-                <p className={`truncate ${isActive ? "text-frame" : "text-accent-text"}`}>{name}</p>
+                <p className={`truncate ${isActive ? "text-heading" : "text-accent-text"}`}>{name}</p>
                 <p className="text-xs">{status ? "Online" : "Offline"}</p>
             </div>
         </div>

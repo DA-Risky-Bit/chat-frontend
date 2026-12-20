@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 export function ProfileSection({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section>
-            <h2 className="mb-1 text-lg font-semibold text-frame">{title}</h2>
+            <h2 className="mb-1 text-lg font-semibold text-heading">{title}</h2>
             <div className="text-sm text-muted">{children}</div>
         </section>
     );

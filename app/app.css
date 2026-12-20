@@ -8,6 +8,9 @@ please finish the styling for the profile part in tailwind based on this screens
 
 @import "tailwindcss";
 
+/* dark:… utilities follow the <html data-theme="dark"> switch instead of the OS setting */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* Every --color-x here gives you bg-x, text-x, border-x, ... */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
@@ -28,6 +31,7 @@ please finish the styling for the profile part in tailwind based on this screens
 
   /* Text */
   --color-text: #000000;
+  --color-heading: #3a352f;    /* headings on bg; same as frame in light mode, but light in dark mode */
   --color-muted: #737373;
   --color-muted-inv: #bfbfbf;  /* muted text on dark surfaces */
   --color-on-dark: #fff9f2;
@@ -42,16 +46,18 @@ please finish the styling for the profile part in tailwind based on this screens
   }
 }
 
-/* Opt-in dark theme: <html data-theme="dark"> */
+/* Opt-in dark theme: <html data-theme="dark">.
+   Only the white surfaces turn black; sidebar and frame keep their browns. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #101010;
-  --color-frame: #cdba9b;
-  --color-primary: #cc0105;
-  --color-secondary: #590507;
+  --color-bg: #121212;
+  --color-border: #ffffff26;
+  --color-primary: #ff4d50;    /* brighter so red text stays readable on black */
+  --color-secondary: #7a0a0d;
   --color-accent: #f6e9d9;
   --color-text: #ffffff;
-  --color-muted: #bfbfbf;
+  --color-heading: #e8ddd0;
+  --color-muted: #a6a6a6;
 }
 
 @layer base {
