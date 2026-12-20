@@ -54,7 +54,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [message, setMessage] = React.useState("");
   const [rows, setRows] = React.useState(1);
   const [err, setErr] = React.useState("");
-  const [active, setActive] = React.useState(1);
+  const [active, setActive] = React.useState(0);
   const activeRef = React.useRef(active);
   React.useLayoutEffect(() => {
     activeRef.current = active;
@@ -89,8 +89,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         });
     }
 
-    void loadChat();
-    loadHistory();
+    if (active !== 0) {
+      void loadChat();
+      loadHistory();
+    }
 
   }, [active])
 
