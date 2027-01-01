@@ -39,17 +39,6 @@ export async function clientLoader({ params, }: Route.ClientLoaderArgs) {
   return loaderData;
 }
 
-function reducer(state: { value: boolean[] }, action: { type: string, active: number }) {
-  if (action.type === 'invert_state') {
-    var newState = [...state.value];
-    newState[action.active] = !state.value[action.active];
-    return {
-      value: newState
-    }
-  }
-  throw Error('Unknown action.');
-}
-
 export default function Home({ loaderData }: Route.ComponentProps) {
   const [history, setHistory] = React.useState<Map<string, string>>(new Map());
   const [dms, setDMs] = React.useState({})
@@ -61,8 +50,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   React.useLayoutEffect(() => {
     activeRef.current = active;
   }, [active]);
-  const [typing, typingDispatch] = React.useReducer(reducer, { value: [false, false, false] });
-  const [sending, sendingDispatch] = React.useReducer(reducer, { value: [false, false, false] });
+  const [typing, setTyping] = React.useState(false);
   const [chat, setChat] = React.useState({ "id": "", "name": "", "description": "", "is_active": false, "pfp": "" });
   const [showProfile, setShowProfile] = React.useState(false);
   // Mobile only: the sidebar fills the screen until a chat or the overview is opened
@@ -114,13 +102,44 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       loadHistory();
     }
 
-  }, [active])
+  }, [active]);
+
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      console.log("checking typing state for active chat", activeRef.current);
+      await loadTyping();
+    }, 5000);
+
+    return () => clearInterval(interval);
+  });
+
+  async function loadTyping() {
+    const dmRes = await api(`/api/chat/dms/typing`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        "id": activeRef.current
+      })
+    }).catch((e) => {
+      // do nothing
+    });
+
+    if (dmRes !== undefined) {
+      if (dmRes.ok) {
+        const data = await dmRes.json();
+
+        console.log("typing state for active chat", activeRef.current, data);
+
+        setTyping(data.typing);
+      }
+    }
+  }
 
   /*
     Function to send a message to the backend API and update the chat history.
   */
   async function sendMessage(text: string) {
-    if (text === "" || sending.value[active]) {
+    if (text === "" || typing) {
       setErr("please await last message");
       return;
     }
@@ -128,8 +147,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     const resId = active;
 
     setMessage("");
-    sendingDispatch({ type: 'invert_state', active: resId })
-    typingDispatch({ type: 'invert_state', active: resId })
 
     setHistory((prevHistory) => new Map(prevHistory).set("you:" + Date.now(), text));
 
@@ -151,8 +168,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
     await loadHistory();
 
-    sendingDispatch({ type: 'invert_state', active: resId })
-    typingDispatch({ type: 'invert_state', active: resId })
+    setTyping(false);
     setErr("");
   }
 
@@ -237,68 +253,68 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         {active === 0 ? (
           <DMOverview dms={Object.values(dms) as DMEntry[]} onOpen={openChat} onBack={backToNav} />
         ) : (<>
-        <header className="flex items-center justify-between gap-2 border-b border-border px-2 py-3 shadow-sm md:px-4">
-          {/* Back to the chat list, mobile only */}
-          <button
-            className="shrink-0 cursor-pointer p-1 md:hidden"
-            onClick={backToNav}
-            aria-label="Zurück zur Chatliste"
-          >
-            <BackIcon className="size-6" />
-          </button>
-          <button className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left md:flex-none md:gap-4" onClick={() => setShowProfile(!showProfile)}>
-            <Avatar className="size-10 md:size-12" src={`data:image/png;base64,${chat.pfp}`} name={chat.name} online={chat.is_active} />
-            <div className="min-w-0">
-              <h1 className="truncate text-lg leading-tight">{chat.name}</h1>
-              <p className="truncate text-sm text-muted">{chat.description} · {chat.is_active ? "online" : "offline"}</p>
-            </div>
-            <ChevronIcon className="size-5 shrink-0" />
-          </button>
-        </header>
+          <header className="flex items-center justify-between gap-2 border-b border-border px-2 py-3 shadow-sm md:px-4">
+            {/* Back to the chat list, mobile only */}
+            <button
+              className="shrink-0 cursor-pointer p-1 md:hidden"
+              onClick={backToNav}
+              aria-label="Zurück zur Chatliste"
+            >
+              <BackIcon className="size-6" />
+            </button>
+            <button className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left md:flex-none md:gap-4" onClick={() => setShowProfile(!showProfile)}>
+              <Avatar className="size-10 md:size-12" src={`data:image/png;base64,${chat.pfp}`} name={chat.name} online={chat.is_active} />
+              <div className="min-w-0">
+                <h1 className="truncate text-lg leading-tight">{chat.name}</h1>
+                <p className="truncate text-sm text-muted">{chat.description} · {chat.is_active ? "online" : "offline"}</p>
+              </div>
+              <ChevronIcon className="size-5 shrink-0" />
+            </button>
+          </header>
 
-        <div ref={messageList} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3">
-          {Array.from(history.entries()).map(([role, content], index) => (
-            <Message
-              key={index}
-              pfp={`data:image/png;base64,${chat.pfp}`}
-              role={role}
-              content={content}
-              timestamp={Date.parse(role.slice(role.indexOf(":") + 1))}
-            />
-          ))}
-        </div>
+          <div ref={messageList} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3">
+            {Array.from(history.entries()).map(([role, content], index) => (
+              <Message
+                key={index}
+                pfp={`data:image/png;base64,${chat.pfp}`}
+                role={role}
+                content={content}
+                timestamp={Date.parse(role.slice(role.indexOf(":") + 1))}
+              />
+            ))}
+          </div>
 
-        <div className="px-3 pb-3">
-          {typing.value[active] && (
-            <div className="flex items-center gap-3 px-1 pb-1 text-sm text-muted">
-              <p>{chat.name} schreibt</p>
-              <div className="flex gap-1">
-                <span className="size-2 animate-typing rounded-full" />
-                <span className="size-2 animate-typing rounded-full [animation-delay:0.5s]" />
-                <span className="size-2 animate-typing rounded-full [animation-delay:1s]" />
+          <div className="px-3 pb-3">
+            {typing && (
+              <div className="flex items-center gap-3 px-1 pb-1 text-sm text-muted">
+                <p>{chat.name} schreibt</p>
+                <div className="flex gap-1">
+                  <span className="size-2 animate-typing rounded-full" />
+                  <span className="size-2 animate-typing rounded-full [animation-delay:0.5s]" />
+                  <span className="size-2 animate-typing rounded-full [animation-delay:1s]" />
+                </div>
+              </div>
+            )}
+            <p className="text-primary">{err}</p>
+
+            <div className="flex flex-col gap-2 rounded-lg border border-border px-4 py-2 text-muted">
+              <textarea
+                className="w-full resize-y bg-transparent text-text outline-none"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyDown={(e) => handleKeyInput(e)}
+                placeholder={`Nachricht an ${chat.name}`}
+                rows={rows}
+              />
+              <div className="flex items-center justify-between border-t border-border pt-2">
+                <SmileIcon className="size-5" />
+                <button className="flex cursor-pointer items-center gap-2" onClick={() => sendMessage(message)}>
+                  Senden
+                  <SendIcon className="size-5" />
+                </button>
               </div>
             </div>
-          )}
-          <p className="text-primary">{err}</p>
-
-          <div className="flex flex-col gap-2 rounded-lg border border-border px-4 py-2 text-muted">
-            <textarea
-              className="w-full resize-y bg-transparent text-text outline-none"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              onKeyDown={(e) => handleKeyInput(e)}
-              placeholder={`Nachricht an ${chat.name}`}
-              rows={rows}
-            />
-            <div className="flex items-center justify-between border-t border-border pt-2">
-              <SmileIcon className="size-5" />
-              <button className="flex cursor-pointer items-center gap-2" onClick={() => sendMessage(message)}>
-                Senden
-                <SendIcon className="size-5" />
-              </button>
-            </div>
           </div>
-        </div>
         </>)}
       </main>
 
